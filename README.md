@@ -80,7 +80,10 @@ généralement `http://localhost:5173`.
 Kilomz/
 ├── images/              # Ressources graphiques du projet
 ├── src/
-│   ├── App.tsx          # Composant racine minimal
+│   ├── components/      # Logo animé et écran d'ouverture
+│   ├── lib/             # Authentification locale du prototype
+│   ├── pages/           # Connexion, inscription et accueil
+│   ├── App.tsx          # Orchestration de l'application
 │   ├── index.css        # Point d'entrée Tailwind CSS
 │   └── main.tsx         # Point d'entrée React
 ├── eslint.config.js
