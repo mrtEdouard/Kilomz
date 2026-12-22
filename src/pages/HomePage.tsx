@@ -1,8 +1,22 @@
 import { useState, type FormEvent, type ReactNode } from 'react'
 
 import KilomzLogo from '@/components/KilomzLogo'
+import {
+  InterventionForm,
+  MaintenanceManager,
+} from '@/components/MaintenanceManager'
 import type { Session } from '@/lib/auth'
 import { compressVehiclePhoto } from '@/lib/images'
+import {
+  buildMaintenanceReminders,
+  createIntervention,
+  deleteIntervention,
+  getInterventions,
+  updateIntervention,
+  type Intervention,
+  type InterventionDraft,
+  type MaintenanceReminder,
+} from '@/lib/maintenance'
 import {
   createVehicle,
   deleteVehicle,
@@ -15,7 +29,7 @@ import {
 
 type HomePageProps = { session: Session; onLogout: () => void }
 type Tab = 'home' | 'garage' | 'maintenance' | 'profile'
-type Overlay = 'vehicle-form' | null
+type Overlay = 'vehicle-form' | 'intervention-form' | null
 type IconProps = { children: ReactNode; className?: string; viewBox?: string }
 
 function Icon({ children, className = '', viewBox = '0 0 24 24' }: IconProps) {
@@ -65,9 +79,11 @@ function VehiclePhoto({
 function AppHeader({
   onNotifications,
   showNotification,
+  alertCount,
 }: {
   onNotifications: () => void
   showNotification: boolean
+  alertCount: number
 }) {
   return (
     <header className="app-header">
@@ -83,10 +99,14 @@ function AppHeader({
           <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" />
           <path d="M10 21h4" />
         </Icon>
-        <span />
+        {alertCount > 0 && <span />}
       </button>
       {showNotification && (
-        <p className="header-popover">Aucune nouvelle notification.</p>
+        <p className="header-popover">
+          {alertCount > 0
+            ? `${alertCount} entretien${alertCount > 1 ? 's' : ''} à surveiller.`
+            : 'Aucune nouvelle notification.'}
+        </p>
       )}
     </header>
   )
@@ -114,11 +134,13 @@ function HomeView({
   vehicle,
   onAdd,
   onEdit,
+  reminders,
 }: {
   firstName: string
   vehicle?: Vehicle
   onAdd: () => void
   onEdit: () => void
+  reminders: MaintenanceReminder[]
 }) {
   return (
     <div className="app-content home-view">
@@ -129,72 +151,82 @@ function HomeView({
         <>
           <button className="vehicle-visual" type="button" onClick={onEdit}>
             <VehiclePhoto vehicle={vehicle} />
-            <span>
-              {vehicle.photo ? 'Changer la photo' : 'Ajouter une photo'}
-            </span>
-          </button>
-          <div className="vehicle-tools" aria-label="Actions du véhicule">
-            <button type="button" onClick={onEdit}>
+            <span className="vehicle-photo-action">
               <Icon>
                 <path d="M4 7h3l1.5-2h7L17 7h3v12H4Z" />
                 <circle cx="12" cy="13" r="3" />
               </Icon>
-              Photo
-            </button>
-            <span className="vehicle-tools__separator" />
-            <button type="button" onClick={onEdit}>
+              {vehicle.photo ? 'Changer' : 'Ajouter une photo'}
+            </span>
+          </button>
+          <div className="vehicle-summary">
+            <div>
+              <h2>
+                {vehicle.brand} {vehicle.model}
+              </h2>
+              <p>{formatMileage(vehicle.mileage)} km</p>
+            </div>
+            <button
+              type="button"
+              onClick={onEdit}
+              aria-label="Modifier le véhicule"
+            >
               <Icon>
                 <path d="m14.7 5.3 4 4L9 19H5v-4Z" />
                 <path d="m12.7 7.3 4 4" />
               </Icon>
-              Modifier
+              <span>Modifier</span>
             </button>
           </div>
-          <div className="vehicle-summary">
-            <h2>
-              {vehicle.brand} {vehicle.model}
-            </h2>
-            <p>{formatMileage(vehicle.mileage)} km</p>
-          </div>
-          <MaintenanceRows />
+          <MaintenanceRows reminders={reminders} />
         </>
       )}
     </div>
   )
 }
 
-function MaintenanceRows() {
+function MaintenanceRows({
+  reminders = [],
+}: {
+  reminders?: MaintenanceReminder[]
+}) {
+  const activeReminders = reminders
+    .filter((reminder) => reminder.latest)
+    .slice(0, 2)
+
+  if (!activeReminders.length) {
+    return (
+      <div className="maintenance-list maintenance-list--empty">
+        <div>
+          <strong>Aucune échéance calculée</strong>
+          <span>Ajoutez votre dernière intervention dans Entretien.</span>
+        </div>
+      </div>
+    )
+  }
+
   return (
     <div className="maintenance-list">
-      <div className="maintenance-row">
-        <Icon className="maintenance-row__icon">
-          <path d="M3 14h12l3-4h3" />
-          <path d="M5 14v4h12v-4" />
-          <path d="M7 10V7h5l2 3" />
-          <path d="M20 5c0 1.1-.9 2-2 2 0-1.1.9-2 2-2Z" />
-        </Icon>
-        <div>
-          <strong>Prochaine vidange</strong>
-          <span>Dans 7 500 km</span>
+      {activeReminders.map((reminder) => (
+        <div className="maintenance-row" key={reminder.template.id}>
+          <Icon className="maintenance-row__icon">
+            <path d="M14.7 6.3a4 4 0 0 0-5-5l2.2 2.2-3.4 3.4-2.2-2.2a4 4 0 0 0 5 5L20 18.4 18.4 20l-8.7-8.7" />
+          </Icon>
+          <div>
+            <strong>{reminder.template.label}</strong>
+            <span>
+              {reminder.status === 'overdue'
+                ? 'Échéance dépassée'
+                : reminder.status === 'soon'
+                  ? 'À prévoir bientôt'
+                  : 'Planifié'}
+            </span>
+          </div>
+          <Icon className="maintenance-row__chevron">
+            <path d="m9 18 6-6-6-6" />
+          </Icon>
         </div>
-        <Icon className="maintenance-row__chevron">
-          <path d="m9 18 6-6-6-6" />
-        </Icon>
-      </div>
-      <div className="maintenance-row">
-        <Icon className="maintenance-row__icon">
-          <rect x="5" y="4" width="14" height="17" rx="1" />
-          <path d="M9 4V2h6v2" />
-          <path d="m9 12 2 2 4-5" />
-        </Icon>
-        <div>
-          <strong>Contrôle technique</strong>
-          <span>Avant le 12 mars 2026</span>
-        </div>
-        <Icon className="maintenance-row__chevron">
-          <path d="m9 18 6-6-6-6" />
-        </Icon>
-      </div>
+      ))}
     </div>
   )
 }
@@ -295,38 +327,6 @@ function GarageView({
   )
 }
 
-function MaintenanceView({ vehicle }: { vehicle?: Vehicle }) {
-  return (
-    <div className="app-content maintenance-view">
-      <div className="section-heading">
-        <div>
-          <h1>Entretien</h1>
-          <p>
-            {vehicle ? `${vehicle.brand} ${vehicle.model}` : 'Aucun véhicule'}
-          </p>
-        </div>
-      </div>
-      {vehicle ? (
-        <>
-          <div className="maintenance-progress">
-            <span>Prochaine échéance</span>
-            <strong>Vidange dans 7 500 km</strong>
-            <div>
-              <i />
-            </div>
-            <small>{formatMileage(vehicle.mileage)} km actuellement</small>
-          </div>
-          <MaintenanceRows />
-        </>
-      ) : (
-        <p className="muted-message">
-          Ajoutez d’abord un véhicule depuis le Garage.
-        </p>
-      )}
-    </div>
-  )
-}
-
 function ProfileView({
   session,
   onLogout,
@@ -357,10 +357,12 @@ function VehicleForm({
   vehicle,
   onCancel,
   onSave,
+  onPhotoChange,
 }: {
   vehicle?: Vehicle
   onCancel: () => void
   onSave: (draft: VehicleDraft) => void
+  onPhotoChange?: (photo: string) => void
 }) {
   const [draft, setDraft] = useState<VehicleDraft>({
     brand: vehicle?.brand ?? 'Ford',
@@ -389,7 +391,9 @@ function VehicleForm({
     setIsPreparingPhoto(true)
 
     try {
-      update('photo', await compressVehiclePhoto(file))
+      const photo = await compressVehiclePhoto(file)
+      onPhotoChange?.(photo)
+      update('photo', photo)
     } catch (reason) {
       setPhotoError(
         reason instanceof Error ? reason.message : 'Photo impossible à lire.',
@@ -405,7 +409,7 @@ function VehicleForm({
         <button type="button" onClick={onCancel} aria-label="Retour">
           <BackIcon />
         </button>
-        <KilomzLogo />
+        <KilomzLogo className="overlay-header__logo" />
         <span />
       </header>
       <form className="vehicle-form" onSubmit={submit}>
@@ -436,8 +440,10 @@ function VehicleForm({
               <input
                 type="file"
                 accept="image/jpeg,image/png,image/webp"
-                capture="environment"
                 disabled={isPreparingPhoto}
+                onClick={(event) => {
+                  event.currentTarget.value = ''
+                }}
                 onChange={(event) => void choosePhoto(event.target.files?.[0])}
               />
             </label>
@@ -445,7 +451,10 @@ function VehicleForm({
               <button
                 className="remove-photo-button"
                 type="button"
-                onClick={() => update('photo', '')}
+                onClick={() => {
+                  onPhotoChange?.('')
+                  update('photo', '')
+                }}
               >
                 Retirer
               </button>
@@ -608,7 +617,19 @@ function HomePage({ session, onLogout }: HomePageProps) {
   const [confirmDelete, setConfirmDelete] = useState(false)
   const [error, setError] = useState('')
   const vehicle = vehicles[0]
+  const [interventions, setInterventions] = useState<Intervention[]>(() =>
+    vehicle ? getInterventions(session.id, vehicle.id) : [],
+  )
+  const [editingIntervention, setEditingIntervention] = useState<
+    Intervention | undefined
+  >()
   const firstName = session.name.split(' ')[0]
+  const maintenanceReminders = vehicle
+    ? buildMaintenanceReminders(vehicle, interventions)
+    : []
+  const alertCount = maintenanceReminders.filter(
+    (item) => item.status === 'overdue' || item.status === 'soon',
+  ).length
 
   const openAdd = () => {
     if (vehicles.length >= 1) {
@@ -624,12 +645,23 @@ function HomePage({ session, onLogout }: HomePageProps) {
     setEditingVehicle(vehicle)
     setOverlay('vehicle-form')
   }
+  const saveVehiclePhoto = (photo: string) => {
+    if (!editingVehicle) return
+
+    const { id, ...draft } = editingVehicle
+    const next = updateVehicle(session.id, id, { ...draft, photo })
+    setVehicles(next)
+    setEditingVehicle(next.find((item) => item.id === id))
+  }
   const saveVehicle = (draft: VehicleDraft) => {
     try {
       const next = editingVehicle
         ? updateVehicle(session.id, editingVehicle.id, draft)
         : createVehicle(session.id, draft)
       setVehicles(next)
+      if (!editingVehicle && next[0]) {
+        setInterventions(getInterventions(session.id, next[0].id))
+      }
       setError('')
       setOverlay(null)
       setActiveTab('garage')
@@ -643,6 +675,43 @@ function HomePage({ session, onLogout }: HomePageProps) {
       setActiveTab('garage')
     }
   }
+  const openIntervention = (intervention?: Intervention) => {
+    if (!vehicle) {
+      setActiveTab('garage')
+      setError('Ajoutez d’abord un véhicule.')
+      return
+    }
+    setEditingIntervention(intervention)
+    setOverlay('intervention-form')
+  }
+  const saveIntervention = (draft: InterventionDraft) => {
+    try {
+      const next = editingIntervention
+        ? updateIntervention(session.id, editingIntervention.id, draft)
+        : createIntervention(session.id, draft)
+      setInterventions(next)
+      setEditingIntervention(undefined)
+      setOverlay(null)
+      setActiveTab('maintenance')
+    } catch (reason) {
+      setError(
+        reason instanceof Error
+          ? reason.message
+          : 'Impossible d’enregistrer cette intervention.',
+      )
+      setOverlay(null)
+      setActiveTab('maintenance')
+    }
+  }
+  const removeIntervention = (intervention: Intervention) => {
+    if (
+      !window.confirm(`Supprimer « ${intervention.title} » de l’historique ?`)
+    )
+      return
+    setInterventions(
+      deleteIntervention(session.id, intervention.id, intervention.vehicleId),
+    )
+  }
 
   if (overlay === 'vehicle-form')
     return (
@@ -652,6 +721,20 @@ function HomePage({ session, onLogout }: HomePageProps) {
             vehicle={editingVehicle}
             onCancel={() => setOverlay(null)}
             onSave={saveVehicle}
+            onPhotoChange={editingVehicle ? saveVehiclePhoto : undefined}
+          />
+        </section>
+      </main>
+    )
+  if (overlay === 'intervention-form' && vehicle)
+    return (
+      <main className="app-stage">
+        <section className="home-screen">
+          <InterventionForm
+            vehicle={vehicle}
+            intervention={editingIntervention}
+            onCancel={() => setOverlay(null)}
+            onSave={saveIntervention}
           />
         </section>
       </main>
@@ -662,6 +745,7 @@ function HomePage({ session, onLogout }: HomePageProps) {
         <AppHeader
           showNotification={showNotifications}
           onNotifications={() => setShowNotifications((value) => !value)}
+          alertCount={alertCount}
         />
         {error && (
           <button
@@ -679,6 +763,7 @@ function HomePage({ session, onLogout }: HomePageProps) {
             vehicle={vehicle}
             onAdd={openAdd}
             onEdit={openEdit}
+            reminders={maintenanceReminders}
           />
         )}
         {activeTab === 'garage' && (
@@ -689,7 +774,23 @@ function HomePage({ session, onLogout }: HomePageProps) {
             onDelete={() => setConfirmDelete(true)}
           />
         )}
-        {activeTab === 'maintenance' && <MaintenanceView vehicle={vehicle} />}
+        {activeTab === 'maintenance' &&
+          (vehicle ? (
+            <MaintenanceManager
+              vehicle={vehicle}
+              interventions={interventions}
+              onAdd={() => openIntervention()}
+              onEdit={openIntervention}
+              onDelete={removeIntervention}
+            />
+          ) : (
+            <div className="app-content maintenance-view">
+              <h1>Entretien</h1>
+              <p className="muted-message">
+                Ajoutez d’abord un véhicule depuis le Garage.
+              </p>
+            </div>
+          ))}
         {activeTab === 'profile' && (
           <ProfileView session={session} onLogout={onLogout} />
         )}
@@ -723,6 +824,7 @@ function HomePage({ session, onLogout }: HomePageProps) {
                   type="button"
                   onClick={() => {
                     setVehicles(deleteVehicle(session.id, vehicle.id))
+                    setInterventions([])
                     setConfirmDelete(false)
                   }}
                 >
