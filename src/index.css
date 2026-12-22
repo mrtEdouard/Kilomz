@@ -442,106 +442,895 @@ button:disabled {
   text-underline-offset: 3px;
 }
 
-.home-page {
-  min-height: 100vh;
-  color: #111715;
-  background: #f5f6f4;
+.app-stage {
+  display: grid;
+  min-height: 100dvh;
+  place-items: center;
+  color: #f5f4ef;
+  background: #d3d0cc;
 }
 
-.home-header {
+.home-screen {
+  position: relative;
   display: flex;
+  width: min(100%, 30rem);
+  min-height: 100dvh;
+  flex-direction: column;
+  overflow: hidden;
+  background: #09120f;
+}
+
+.app-header {
+  position: relative;
+  display: flex;
+  height: 5.25rem;
+  flex: 0 0 auto;
   align-items: center;
   justify-content: space-between;
-  height: 5rem;
-  padding: 0 clamp(1.25rem, 5vw, 4rem);
-  border-bottom: 1px solid #d9ddda;
-  background: #ffffff;
+  padding: 0 1.5rem;
 }
 
-.home-header__logo {
-  --logo-road-color: #ffffff;
-
-  color: #111715;
-  font-size: 2.35rem;
+.app-header__logo {
+  color: #c6fa60;
+  font-size: 3rem;
 }
 
-.home-header button {
+.notification-button {
+  position: relative;
+  display: grid;
+  width: 2.75rem;
+  height: 2.75rem;
+  place-items: center;
+  border: 0;
+  color: #f5f4ef;
+  background: transparent;
+}
+
+.notification-button svg {
+  width: 1.7rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+}
+
+.notification-button > span {
+  position: absolute;
+  top: 0.35rem;
+  right: 0.35rem;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: #c6fa60;
+}
+
+.header-popover {
+  position: absolute;
+  top: 4.5rem;
+  right: 1.4rem;
+  z-index: 4;
+  margin: 0;
+  padding: 0.75rem 0.9rem;
+  border: 1px solid #4d5752;
+  border-radius: 0.45rem;
+  color: #d8dcd9;
+  background: #111b17;
+  font-size: 0.75rem;
+}
+
+.home-main {
+  min-height: 0;
+  flex: 1;
+  padding: 0 1.5rem 5.8rem;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.home-main::-webkit-scrollbar {
+  display: none;
+}
+
+.home-main > h1 {
+  margin: 0.5rem 0 0;
+  font-size: clamp(2rem, 8vw, 2.65rem);
+  line-height: 1.1;
+  letter-spacing: -0.035em;
+}
+
+.vehicle-visual {
+  display: grid;
+  height: clamp(14rem, 36dvh, 20rem);
+  place-items: center;
+  margin: -0.5rem -1.5rem -0.5rem;
+  background: radial-gradient(
+    circle at 50% 62%,
+    rgb(255 255 255 / 11%),
+    transparent 55%
+  );
+}
+
+.vehicle-visual img {
+  width: 108%;
+  max-width: 34rem;
+  height: 100%;
+  object-fit: contain;
+}
+
+.vehicle-photo-placeholder {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  place-content: center;
+  justify-items: center;
+  gap: 0.65rem;
+  color: #aeb8b2;
+  background: #111b17;
+  font-size: 0.72rem;
+}
+
+.vehicle-photo-placeholder svg {
+  width: 2.5rem;
+  fill: none;
+  stroke: #c6fa60;
+  stroke-width: 1.5;
+}
+
+.garage-card__preview .vehicle-photo-placeholder {
+  border-radius: 0.4rem;
+  font-size: 0.58rem;
+}
+
+.garage-card__preview .vehicle-photo-placeholder svg {
+  width: 1.6rem;
+}
+
+.vehicle-tools {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.1rem;
+  color: #e0e3e1;
+  font-size: 0.75rem;
+}
+
+.vehicle-tools > span:not(.vehicle-tools__separator) {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.vehicle-tools svg {
+  width: 1.5rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+}
+
+.vehicle-tools__separator {
+  width: 1px;
+  height: 1.8rem;
+  background: #657069;
+}
+
+.vehicle-summary {
+  margin-top: 1.8rem;
+}
+
+.vehicle-summary h2 {
+  margin: 0;
+  font-size: 1.8rem;
+  letter-spacing: -0.025em;
+}
+
+.vehicle-summary p {
+  margin: 0.35rem 0 0;
+  color: #c7cbc8;
+  font-size: 1.2rem;
+}
+
+.maintenance-list {
+  margin-top: 1.8rem;
+  border-top: 1px solid #68716c;
+}
+
+.maintenance-row {
+  display: grid;
+  grid-template-columns: 2.5rem 1fr auto;
+  gap: 0.8rem;
+  align-items: center;
+  min-height: 5rem;
+  border-bottom: 1px solid #68716c;
+}
+
+.maintenance-row__icon {
+  width: 2rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.7;
+}
+
+.maintenance-row div {
+  display: grid;
+  gap: 0.3rem;
+}
+
+.maintenance-row strong {
+  font-size: 0.88rem;
+}
+
+.maintenance-row div span {
+  color: #d0d4d1;
+  font-size: 0.82rem;
+}
+
+.maintenance-row__chevron {
+  width: 1.35rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+}
+
+.bottom-navigation {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 3;
+  display: grid;
+  height: 5.25rem;
+  grid-template-columns: repeat(4, 1fr);
+  border-top: 1px solid #69726d;
+  background: #09120f;
+}
+
+.bottom-navigation button {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 0.3rem;
+  border: 0;
+  color: #f0f1ef;
+  background: transparent;
+  font-size: 0.65rem;
+}
+
+.bottom-navigation button:disabled {
+  cursor: default;
+  opacity: 1;
+}
+
+.bottom-navigation button.is-active {
+  color: #c6fa60;
+}
+
+.bottom-navigation svg {
+  width: 1.55rem;
+  height: 1.55rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.7;
+}
+
+.profile-popover {
+  position: absolute;
+  right: 0.8rem;
+  bottom: 5.8rem;
+  z-index: 5;
+  display: grid;
+  gap: 0.75rem;
+  min-width: 13rem;
+  padding: 1rem;
+  border: 1px solid #4d5752;
+  border-radius: 0.5rem;
+  background: #111b17;
+  box-shadow: 0 0.8rem 2rem rgb(0 0 0 / 28%);
+}
+
+.profile-popover span {
+  color: #c9cecb;
+  font-size: 0.72rem;
+}
+
+.profile-popover button {
   padding: 0;
   border: 0;
-  color: #4f5653;
+  color: #f5f4ef;
   background: transparent;
   font-size: 0.8rem;
+  font-weight: 700;
+  text-align: left;
   text-decoration: underline;
   text-underline-offset: 3px;
 }
 
-.home-content {
-  width: min(100% - 2.5rem, 70rem);
-  margin: 0 auto;
-  padding: clamp(3rem, 8vw, 6rem) 0;
+/* Application connectée */
+.home-screen {
+  height: 100dvh;
+  min-height: 0;
 }
 
-.home-intro {
-  margin-bottom: clamp(4rem, 9vw, 7rem);
+.app-content {
+  min-height: 0;
+  flex: 1;
+  padding: 0 1.5rem 6.25rem;
+  overflow-y: auto;
+  scrollbar-width: none;
 }
 
-.home-intro h1 {
-  margin: 0 0 0.7rem;
-  font-size: clamp(2rem, 5vw, 3.25rem);
-  line-height: 1.15;
-  letter-spacing: -0.035em;
+.app-content::-webkit-scrollbar,
+.overlay-screen::-webkit-scrollbar {
+  display: none;
 }
 
-.home-intro p {
-  margin: 0;
-  color: #626966;
-  line-height: 1.55;
+.app-content h1,
+.overlay-screen h1 {
+  margin: 0.4rem 0 0;
+  font-size: clamp(2rem, 8vw, 2.55rem);
+  line-height: 1.05;
+  letter-spacing: -0.04em;
 }
 
-.garage-section {
-  border-top: 2px solid #111715;
+.primary-action,
+.secondary-action {
+  min-height: 3.45rem;
+  padding: 0.8rem 1rem;
+  border: 1px solid #c6fa60;
+  border-radius: 0.55rem;
+  font-size: 0.92rem;
+  font-weight: 800;
 }
 
-.garage-section > header {
+.primary-action {
+  color: #07100c;
+  background: #c6fa60;
+}
+
+.secondary-action {
+  color: #f5f4ef;
+  background: transparent;
+}
+
+.secondary-action.is-disabled {
+  border-color: #56605b;
+  color: #89918d;
+}
+
+.vehicle-visual {
+  position: relative;
+  width: calc(100% + 3rem);
+  padding: 0;
+  border: 0;
+  color: #f5f4ef;
+  cursor: grab;
+}
+
+.vehicle-visual span {
+  position: absolute;
+  right: 1.5rem;
+  bottom: 1.5rem;
+  padding: 0.35rem 0.6rem;
+  border: 1px solid rgb(255 255 255 / 28%);
+  border-radius: 999px;
+  background: rgb(6 14 10 / 68%);
+  font-size: 0.68rem;
+}
+
+.vehicle-tools button {
   display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  padding: 1rem 0;
-  border-bottom: 1px solid #cfd4d0;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.35rem;
+  border: 0;
+  color: inherit;
+  background: transparent;
+  font-size: inherit;
 }
 
-.garage-section h2 {
+.empty-vehicle {
+  display: grid;
+  justify-items: center;
+  margin-top: 2rem;
+  padding: 2rem 1.25rem;
+  border: 1px dashed #77817b;
+  border-radius: 0.75rem;
+  text-align: center;
+}
+
+.empty-vehicle > svg {
+  width: 3rem;
+  fill: none;
+  stroke: #c6fa60;
+  stroke-width: 1.4;
+}
+
+.empty-vehicle h2 {
+  margin: 1rem 0 0;
+  font-size: 1.3rem;
+}
+
+.empty-vehicle p {
+  max-width: 17rem;
+  margin: 0.5rem 0 1.25rem;
+  color: #b7bfba;
+  font-size: 0.82rem;
+  line-height: 1.5;
+}
+
+.section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0.4rem 0 1.5rem;
+}
+
+.section-heading h1,
+.section-heading p {
   margin: 0;
+}
+
+.section-heading p {
+  margin-top: 0.5rem;
+  color: #cdd2cf;
+  font-size: 0.88rem;
+}
+
+.round-action {
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 1px solid #c6fa60;
+  border-radius: 50%;
+  color: #07100c;
+  background: #c6fa60;
+  font-size: 1.5rem;
+}
+
+.garage-card {
+  display: grid;
+  grid-template-columns: 7rem 1fr 2rem;
+  gap: 0.75rem;
+  align-items: center;
+  padding: 0.85rem;
+  border: 1px solid #7d8781;
+  border-radius: 0.75rem;
+}
+
+.garage-card__preview {
+  height: 6rem;
+  padding: 0;
+  border: 0;
+  background: radial-gradient(circle, rgb(255 255 255 / 12%), transparent 68%);
+}
+
+.garage-card__preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.garage-card__details h2,
+.garage-card__details p {
+  margin: 0;
+}
+
+.garage-card__details h2 {
+  margin-bottom: 0.35rem;
   font-size: 1rem;
 }
 
-.garage-section header span {
-  color: #69706d;
-  font-size: 0.8rem;
+.garage-card__details p {
+  color: #d1d5d2;
+  font-size: 0.74rem;
+  line-height: 1.5;
 }
 
-.garage-section__empty {
-  padding: 3rem 0;
-  border-bottom: 1px solid #cfd4d0;
+.icon-action {
+  display: grid;
+  width: 2rem;
+  height: 2rem;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  color: #f5f4ef;
+  background: transparent;
 }
 
-.garage-section__empty p {
-  margin: 0 0 0.5rem;
-  font-size: 1.05rem;
-  font-weight: 600;
+.icon-action svg {
+  width: 1.2rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
 }
 
-.garage-section__empty span {
-  color: #69706d;
+.garage-actions {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+.garage-actions button {
+  min-height: 2.55rem;
+  border: 1px solid #65706a;
+  border-radius: 0.45rem;
+  color: #f5f4ef;
+  background: transparent;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.garage-actions .danger-action,
+.danger-action {
+  color: #ff9f91;
+}
+
+.freemium-card {
+  display: grid;
+  grid-template-columns: 2rem 1fr;
+  gap: 0.8rem;
+  align-items: start;
+  margin: 1.5rem 0 0.9rem;
+  padding: 1rem;
+  border: 1px solid #46514b;
+  border-radius: 0.65rem;
+  background: #111b17;
+}
+
+.freemium-card svg {
+  width: 1.6rem;
+  fill: none;
+  stroke: #c6fa60;
+  stroke-width: 1.7;
+}
+
+.freemium-card strong {
+  font-size: 0.78rem;
+}
+
+.freemium-card p {
+  margin: 0.3rem 0 0;
+  color: #adb6b1;
+  font-size: 0.7rem;
+}
+
+.maintenance-progress {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: 1.75rem;
+  padding: 1.25rem;
+  border: 1px solid #536059;
+  border-radius: 0.75rem;
+  background: #101a16;
+}
+
+.maintenance-progress span,
+.maintenance-progress small {
+  color: #aeb8b2;
+  font-size: 0.72rem;
+}
+
+.maintenance-progress div {
+  height: 0.35rem;
+  margin-top: 0.35rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #36413b;
+}
+
+.maintenance-progress i {
+  display: block;
+  width: 72%;
+  height: 100%;
+  background: #c6fa60;
+}
+
+.muted-message {
+  margin-top: 2rem;
+  color: #b6beb9;
   font-size: 0.85rem;
 }
 
+.profile-view {
+  text-align: center;
+}
+
+.profile-avatar {
+  display: grid;
+  width: 5rem;
+  height: 5rem;
+  place-items: center;
+  margin: 2.5rem auto 1rem;
+  border: 2px solid #c6fa60;
+  border-radius: 50%;
+  color: #07100c;
+  background: #c6fa60;
+  font-size: 2rem;
+  font-weight: 900;
+}
+
+.profile-view h2,
+.profile-view > p {
+  margin: 0;
+}
+
+.profile-view > p {
+  margin-top: 0.35rem;
+  color: #b6beb9;
+  font-size: 0.82rem;
+}
+
+.profile-plan {
+  display: grid;
+  gap: 0.4rem;
+  margin: 2rem 0 1rem;
+  padding: 1rem;
+  border-block: 1px solid #4d5852;
+  text-align: left;
+}
+
+.profile-plan span {
+  color: #aeb7b2;
+  font-size: 0.72rem;
+}
+
+.profile-view .secondary-action {
+  width: 100%;
+}
+
+.overlay-screen {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.overlay-header {
+  display: grid;
+  height: 5rem;
+  flex: 0 0 auto;
+  grid-template-columns: 2.75rem 1fr 2.75rem;
+  align-items: center;
+  padding: 0 1.1rem;
+}
+
+.overlay-header > button {
+  display: grid;
+  width: 2.75rem;
+  height: 2.75rem;
+  place-items: center;
+  border: 0;
+  color: #f5f4ef;
+  background: transparent;
+}
+
+.overlay-header > button svg {
+  width: 1.8rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+}
+
+.overlay-header > svg {
+  justify-self: center;
+  color: #c6fa60;
+  font-size: 2.75rem;
+}
+
+.vehicle-form {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+  padding: 0.25rem 1.5rem 1.25rem;
+}
+
+.form-grid {
+  display: grid;
+  gap: 0.8rem;
+  margin-top: 1.5rem;
+}
+
+.form-grid label {
+  display: grid;
+  gap: 0.35rem;
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+.form-grid label > span {
+  color: #aeb5b1;
+  font-weight: 400;
+}
+
+.form-grid input,
+.form-grid select {
+  width: 100%;
+  height: 3rem;
+  padding: 0 0.8rem;
+  border: 1px solid #d5dad6;
+  border-radius: 0.45rem;
+  color: #f5f4ef;
+  background: #0c1511;
+  font: inherit;
+  font-weight: 400;
+}
+
+.form-submit {
+  width: 100%;
+  margin-top: 1.4rem;
+}
+
+.vehicle-photo-field {
+  display: grid;
+  grid-template-columns: 7rem 1fr;
+  gap: 0.85rem;
+  align-items: center;
+  margin-top: 1.25rem;
+  padding: 0.85rem;
+  border: 1px solid #536059;
+  border-radius: 0.65rem;
+  background: #101a16;
+}
+
+.vehicle-photo-preview {
+  display: grid;
+  width: 7rem;
+  height: 6rem;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 0.45rem;
+  color: #c6fa60;
+  background: #202b26;
+}
+
+.vehicle-photo-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.vehicle-photo-preview svg {
+  width: 2rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+}
+
+.vehicle-photo-field strong {
+  font-size: 0.78rem;
+}
+
+.vehicle-photo-field p {
+  margin: 0.25rem 0 0.55rem;
+  color: #aeb7b2;
+  font-size: 0.65rem;
+  line-height: 1.35;
+}
+
+.photo-picker-button {
+  display: inline-flex;
+  min-height: 2rem;
+  align-items: center;
+  padding: 0.35rem 0.65rem;
+  border: 1px solid #c6fa60;
+  border-radius: 0.4rem;
+  color: #c6fa60;
+  font-size: 0.66rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.photo-picker-button input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+}
+
+.remove-photo-button {
+  margin-left: 0.65rem;
+  padding: 0;
+  border: 0;
+  color: #ff9f91;
+  background: transparent;
+  font-size: 0.66rem;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.vehicle-photo-field .photo-error {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: #ff9f91;
+}
+
+.app-toast {
+  position: absolute;
+  top: 4.7rem;
+  right: 1rem;
+  left: 1rem;
+  z-index: 8;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.8rem 1rem;
+  border: 1px solid #c6fa60;
+  border-radius: 0.5rem;
+  color: #f5f4ef;
+  background: #17231d;
+  font-size: 0.76rem;
+}
+
+.app-toast span {
+  font-size: 1.1rem;
+}
+
+.dialog-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: grid;
+  place-items: center;
+  padding: 1.5rem;
+  background: rgb(0 0 0 / 65%);
+}
+
+.confirm-dialog {
+  width: 100%;
+  padding: 1.25rem;
+  border: 1px solid #65716a;
+  border-radius: 0.75rem;
+  background: #111b17;
+  box-shadow: 0 1.5rem 3rem rgb(0 0 0 / 35%);
+}
+
+.confirm-dialog h2 {
+  margin: 0;
+  font-size: 1.2rem;
+}
+
+.confirm-dialog p {
+  color: #b9c1bc;
+  font-size: 0.8rem;
+  line-height: 1.5;
+}
+
+.confirm-dialog > div {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.6rem;
+  margin-top: 1.25rem;
+}
+
+.confirm-dialog button {
+  min-height: 2.75rem;
+  border: 1px solid #69746e;
+  border-radius: 0.45rem;
+  color: #f5f4ef;
+  background: transparent;
+  font-weight: 700;
+}
+
 @media (min-width: 40rem) {
-  .auth-stage {
+  .auth-stage,
+  .app-stage {
     padding: 1.5rem;
   }
 
-  .auth-screen {
+  .auth-screen,
+  .home-screen {
     height: calc(100dvh - 3rem);
     min-height: 0;
     border-radius: 0.8rem;
